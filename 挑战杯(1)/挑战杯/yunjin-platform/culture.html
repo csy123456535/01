@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文化信息辅助说明 - 云锦数字馆</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 文化解读页面特有样式 */
+        .culture-interface {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .knowledge-explorer {
+            background: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .explorer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--imperial-gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+        
+        .knowledge-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+        }
+        
+        .category-btn {
+            padding: 0.6rem 1.2rem;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .category-btn:hover {
+            border-color: var(--imperial-gold);
+            color: var(--imperial-gold);
+        }
+        
+        .category-btn.active {
+            background: var(--primary-red);
+            color: white;
+            border-color: var(--primary-red);
+        }
+        
+        .knowledge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .knowledge-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .knowledge-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-light);
+            border-color: var(--imperial-gold);
+        }
+        
+        .knowledge-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .knowledge-item h4 {
+            color: var(--primary-red);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .knowledge-tags {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            gap: 4px;
+        }
+        
+        .tag-small {
+            background: var(--imperial-gold);
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .culture-card-panel {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 0;
+            box-shadow: var(--shadow-medium);
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .culture-card-panel.active {
+            display: block;
+            animation: slideInRight 0.5s ease;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #2A0A0A 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .card-header-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .card-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .card-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .card-content {
+            padding: 2rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .card-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .card-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .card-section h4 {
+            color: var(--primary-red);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .timeline {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+            border-left: 2px solid var(--imperial-gold);
+        }
+        
+        .timeline-item {
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -1.7rem;
+            top: 0.3rem;
+            width: 12px;
+            height: 12px;
+            background: var(--imperial-gold);
+            border-radius: 50%;
+        }
+        
+        .timeline-period {
+            font-weight: 600;
+            color: var(--primary-red);
+        }
+        
+        .related-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+        
+        .related-item {
+            padding: 0.5rem 1rem;
+            background: var(--light-bg);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+        
+        .related-item:hover {
+            background: var(--primary-red);
+            color: white;
+            border-color: var(--primary-red);
+        }
+        
+        .interactive-learning {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #E3F2FD, #E8F5E9);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--imperial-gold);
+        }
+        
+        .quiz-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: var(--shadow-light);
+        }
+        
+        .quiz-question {
+            margin-bottom: 1.5rem;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .quiz-option {
+            padding: 1rem;
+            background: var(--light-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+        
+        .quiz-option:hover {
+            border-color: var(--border-color);
+        }
+        
+        .quiz-option.selected {
+            border-color: var(--imperial-gold);
+            background: #FFF8E1;
+        }
+        
+        .quiz-option.correct {
+            border-color: #4CAF50;
+            background: #E8F5E9;
+        }
+        
+        .quiz-option.incorrect {
+            border-color: #F44336;
+            background: #FFEBEE;
+        }
+        
+        .quiz-feedback {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .quiz-feedback.correct {
+            background: #E8F5E9;
+            color: #2E7D32;
+            border-left: 4px solid #4CAF50;
+            display: block;
+        }
+        
+        .quiz-feedback.incorrect {
+            background: #FFEBEE;
+            color: #C62828;
+            border-left: 4px solid #F44336;
+            display: block;
+        }
+        
+        .knowledge-network {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--border-color);
+        }
+        
+        .network-visual {
+            width: 100%;
+            height: 300px;
+            background: #f8f8f8;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .network-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-light);
+            transition: var(--transition);
+            border: 2px solid transparent;
+            z-index: 2;
+        }
+        
+        .network-node:hover {
+            transform: scale(1.1);
+            border-color: var(--imperial-gold);
+        }
+        
+        .network-node.active {
+            background: var(--imperial-gold);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .network-line {
+            position: absolute;
+            background: var(--border-color);
+            height: 2px;
+            transform-origin: 0 0;
+            z-index: 1;
+        }
+        
+        .glossary-section {
+            margin-top: 3rem;
+        }
+        
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .glossary-term {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--imperial-gold);
+        }
+        
+        .glossary-term h4 {
+            color: var(--primary-red);
+            margin-bottom: 0.8rem;
+        }
+        
+        @media (max-width: 1200px) {
+            .culture-interface {
+                grid-template-columns: 1fr;
+            }
+            
+            .culture-card-panel {
+                position: static;
+                margin-top: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .knowledge-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .knowledge-categories {
+                justify-content: center;
+            }
+            
+            .glossary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-rainbow"></i>
+                <div>
+                    <h1>云锦<span>数字馆</span></h1>
+                    <p class="tagline">引导式交互与文化信息辅助说明</p>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="structure.html"><i class="fas fa-puzzle-piece"></i> 纹样解析</a></li>
+                    <li><a href="examples.html"><i class="fas fa-palette"></i> 主题示例</a></li>
+                    <li><a href="visualization.html"><i class="fas fa-tshirt"></i> 载体展示</a></li>
+                    <li><a href="culture.html" class="active"><i class="fas fa-book-open"></i> 文化解读</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="module-container">
+            <div class="module-header">
+                <h1><i class="fas fa-graduation-cap"></i> 引导式交互与文化信息辅助说明</h1>
+                <p class="module-subtitle">构建伴随式"云锦知识图谱"，即时解答用户疑惑，深入理解纹样背后的历史渊源、文化寓意与工艺特点</p>
+            </div>
+            
+            <div class="culture-interface">
+                <!-- 左侧知识探索器 -->
+                <div class="knowledge-explorer">
+                    <div class="explorer-header">
+                        <h3><i class="fas fa-compass"></i> 云锦知识探索器</h3>
+                        <div class="explorer-stats">
+                            <span id="knowledge-count">56个知识条目</span>
+                        </div>
+                    </div>
+                    
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" id="knowledge-search" placeholder="搜索文化知识...">
+                    </div>
+                    
+                    <div class="knowledge-categories">
+                        <button class="category-btn active" data-category="all">
+                            <i class="fas fa-th-large"></i> 全部
+                        </button>
+                        <button class="category-btn" data-category="pattern">
+                            <i class="fas fa-dragon"></i> 图案纹样
+                        </button>
+                        <button class="category-btn" data-category="color">
+                            <i class="fas fa-palette"></i> 色彩体系
+                        </button>
+                        <button class="category-btn" data-category="technique">
+                            <i class="fas fa-cogs"></i> 工艺技术
+                        </button>
+                        <button class="category-btn" data-category="history">
+                            <i class="fas fa-history"></i> 历史背景
+                        </button>
+                        <button class="category-btn" data-category="meaning">
+                            <i class="fas fa-brain"></i> 文化寓意
+                        </button>
+                    </div>
+                    
+                    <div class="knowledge-grid" id="knowledge-grid">
+                        <!-- 知识条目将通过JavaScript动态生成 -->
+                    </div>
+                    
+                    <div style="text-align: center; padding: 1.5rem; background: #f8f8f8; border-radius: 10px;">
+                        <p style="margin: 0; color: var(--text-medium);">
+                            <i class="fas fa-mouse-pointer" style="color: var(--imperial-gold);"></i>
+                            点击任意知识条目查看详细解读
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 右侧文化卡片面板 -->
+                <div class="culture-card-panel" id="culture-card">
+                    <div class="card-header">
+                        <button class="card-close" id="card-close">&times;</button>
+                        <div class="card-header-icon">🐉</div>
+                        <h3>龙纹</h3>
+                        <p>最高等级的皇家纹样</p>
+                    </div>
+                    
+                    <div class="card-content">
+                        <div class="card-section">
+                            <h4><i class="fas fa-info-circle"></i> 基本介绍</h4>
+                            <p id="card-description">龙纹是中国古代最高等级的纹样，象征着皇权、威严与力量。在云锦中，龙纹多用于帝王服饰，如龙袍、朝服等，代表着"天子"的身份。</p>
+                            <div class="related-items" id="card-tags">
+                                <!-- 标签将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <div class="card-section">
+                            <h4><i class="fas fa-history"></i> 历史演变</h4>
+                            <div class="timeline" id="card-timeline">
+                                <!-- 时间线将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <div class="card-section">
+                            <h4><i class="fas fa-cogs"></i> 工艺特点</h4>
+                            <p id="card-technique">云锦中的龙纹多采用"妆花"或"织金"工艺，金线勾勒龙身，彩色丝线填充鳞片，通过"通经断纬"的技艺使龙纹立体生动，栩栩如生。</p>
+                            <p><strong>常见工艺：</strong> <span id="card-techniques">妆花、织金</span></p>
+                            <p><strong>主要色彩：</strong> <span id="card-colors">明黄、朱红、金线</span></p>
+                        </div>
+                        
+                        <div class="card-section">
+                            <h4><i class="fas fa-balance-scale"></i> 等级制度</h4>
+                            <p id="card-hierarchy">龙纹的使用有严格的等级制度。五爪龙为皇帝专用，称"金龙"；四爪龙为亲王使用，称"蟒"；三爪龙为更低等级使用。违制使用将受重罚。</p>
+                            <div class="related-items" id="card-related">
+                                <!-- 相关条目将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interactive-learning">
+                <h3><i class="fas fa-gamepad"></i> 互动学习：云锦知识小测验</h3>
+                <p style="margin: 1rem 0; color: var(--text-medium);">通过小测验检验您的学习成果：</p>
+                
+                <div class="quiz-section">
+                    <div class="quiz-question">
+                        <h4 id="quiz-question">问题：以下哪种纹样是皇帝专用，象征最高皇权？</h4>
+                        <p id="quiz-hint" style="color: var(--text-light); font-size: 0.9rem; margin-top: 0.5rem;">选择正确答案后点击提交</p>
+                    </div>
+                    
+                    <div class="quiz-options" id="quiz-options">
+                        <!-- 选项将通过JavaScript动态生成 -->
+                    </div>
+                    
+                    <div class="quiz-actions">
+                        <button id="submit-quiz" class="action-btn primary" style="margin-right: 1rem;">
+                            <i class="fas fa-paper-plane"></i> 提交答案
+                        </button>
+                        <button id="next-quiz" class="action-btn secondary">
+                            <i class="fas fa-arrow-right"></i> 下一题
+                        </button>
+                    </div>
+                    
+                    <div class="quiz-feedback" id="quiz-feedback">
+                        <!-- 反馈信息将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="knowledge-network">
+                <h3><i class="fas fa-project-diagram"></i> 云锦知识关联网络</h3>
+                <p style="margin: 1rem 0; color: var(--text-medium);">探索不同知识条目之间的关联关系：</p>
+                
+                <div class="network-visual" id="network-visual">
+                    <!-- 知识网络将通过JavaScript动态生成 -->
+                    <div style="text-align: center; color: var(--text-light);">
+                        <i class="fas fa-project-diagram" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                        <p>点击左侧知识条目开始探索关联网络</p>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem;">
+                    <div style="text-align: center;">
+                        <div style="width: 20px; height: 20px; background: var(--imperial-gold); border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                        <small>核心概念</small>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 20px; height: 20px; background: var(--primary-red); border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                        <small>图案纹样</small>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 20px; height: 20px; background: #2E5A88; border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                        <small>工艺技术</small>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 20px; height: 20px; background: #228B22; border-radius: 50%; margin: 0 auto 0.5rem;"></div>
+                        <small>文化寓意</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glossary-section">
+                <h3><i class="fas fa-book"></i> 云锦术语词典</h3>
+                <p style="margin: 1rem 0; color: var(--text-medium);">常用云锦相关术语解释：</p>
+                
+                <div class="glossary-grid">
+                    <div class="glossary-term">
+                        <h4>通经断纬</h4>
+                        <p>云锦特有的织造技艺，经线贯穿织物，纬线根据图案需要中断，实现多彩图案的织造。</p>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>逐花异色</h4>
+                        <p>妆花工艺的特点，不同区域使用不同颜色的纬线，使图案色彩丰富多变。</p>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>扁金线</h4>
+                        <p>将金箔贴在特制的纸上制成的金线，用于织金工艺，使云锦金光闪耀。</p>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>孔雀羽线</h4>
+                        <p>用孔雀羽毛捻入丝线制成的特殊线材，使云锦具有独特的光泽和色彩。</p>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>库锦/库缎</h4>
+                        <p>云锦的两种主要品类，库锦为多彩提花，库缎为单色提花。</p>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>织金地</h4>
+                        <p>以金线织造背景的云锦，使整个织物金光闪闪，富丽堂皇。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="educational-content">
+                <h3><i class="fas fa-graduation-cap"></i> 学习建议</h3>
+                <div class="educational-grid">
+                    <div class="edu-card">
+                        <i class="fas fa-search"></i>
+                        <h4>主动探索</h4>
+                        <p>使用搜索功能查找感兴趣的知识点</p>
+                    </div>
+                    <div class="edu-card">
+                        <i class="fas fa-link"></i>
+                        <h4>建立关联</h4>
+                        <p>关注不同知识点之间的内在联系</p>
+                    </div>
+                    <div class="edu-card">
+                        <i class="fas fa-question-circle"></i>
+                        <h4>及时提问</h4>
+                        <p>利用测验功能检验学习效果</p>
+                    </div>
+                    <div class="edu-card">
+                        <i class="fas fa-bookmark"></i>
+                        <h4>收藏重点</h4>
+                        <p>标记重要知识点以便复习</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4><i class="fas fa-arrow-left"></i> 返回</h4>
+                <a href="index.html">返回平台首页</a>
+                <a href="structure.html">进入纹样解析模块</a>
+                <a href="examples.html">进入主题示例模块</a>
+                <a href="visualization.html">进入载体展示模块</a>
+            </div>
+            <div class="footer-section">
+                <h4><i class="fas fa-info-circle"></i> 模块说明</h4>
+                <p>本模块提供<strong>智能文化解读</strong>和<strong>互动学习</strong>功能。</p>
+                <p>所有内容基于权威文献和专家审核。</p>
+            </div>
+            <div class="copyright">
+                <p>云锦数字馆 | 文化信息辅助说明模块 | 公共文化服务项目</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // 文化解读功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 知识库数据
+            const knowledgeBase = {
+                dragon: {
+                    id: 'dragon',
+                    name: '龙纹',
+                    icon: '🐉',
+                    category: 'pattern',
+                    tags: ['皇家', '最高等级', '帝王专用'],
+                    description: '龙纹是中国古代最高等级的纹样，象征着皇权、威严与力量。在云锦中，龙纹多用于帝王服饰，如龙袍、朝服等，代表着"天子"的身份。',
+                    timeline: [
+                        { period: '商周时期', event: '龙纹作为图腾出现，象征神秘力量' },
+                        { period: '秦汉时期', event: '龙与皇权开始结合，成为帝王象征' },
+                        { period: '唐宋时期', event: '龙纹规制逐渐完善，形态更加华美' },
+                        { period: '明清时期', event: '五爪龙成为皇帝专用，制度最严格' }
+                    ],
+                    technique: '云锦中的龙纹多采用"妆花"或"织金"工艺，金线勾勒龙身，彩色丝线填充鳞片，通过"通经断纬"的技艺使龙纹立体生动，栩栩如生。',
+                    techniques: '妆花、织金',
+                    colors: '明黄、朱红、金线',
+                    hierarchy: '龙纹的使用有严格的等级制度。五爪龙为皇帝专用，称"金龙"；四爪龙为亲王使用，称"蟒"；三爪龙为更低等级使用。违制使用将受重罚。',
+                    related: ['phoenix', 'imperial', 'zhuanhua']
+                },
+                phoenix: {
+                    id: 'phoenix',
+                    name: '凤纹',
+                    icon: '🦚',
+                    category: 'pattern',
+                    tags: ['吉祥', '女性', '皇家'],
+                    description: '凤纹象征吉祥、美好与女性美德。在云锦中，凤纹常与龙纹配对使用，组成"龙凤呈祥"图案，用于皇家婚庆等吉祥场合。',
+                    timeline: [
+                        { period: '远古时期', event: '凤凰作为祥瑞之鸟的图腾出现' },
+                        { period: '商周时期', event: '凤纹开始用于青铜器和玉器装饰' },
+                        { period: '汉代', event: '凤凰成为皇家女性象征，与龙对应' },
+                        { period: '明清时期', event: '凤纹规制完善，用于皇后妃嫔服饰' }
+                    ],
+                    technique: '凤纹多采用妆花工艺，使用彩色丝线表现凤凰的羽毛层次。孔雀羽线的使用使凤纹具有独特的光泽变化。',
+                    techniques: '妆花、孔雀羽线',
+                    colors: '七彩、金线、银线',
+                    hierarchy: '凤纹为皇后、妃嫔及皇家女性专用。与龙纹配对时，凤代表皇后，体现"龙凤呈祥"的吉祥寓意。',
+                    related: ['dragon', 'wedding', 'zhuanhua']
+                },
+                peony: {
+                    id: 'peony',
+                    name: '牡丹纹',
+                    icon: '🌺',
+                    category: 'pattern',
+                    tags: ['富贵', '繁荣', '吉祥'],
+                    description: '牡丹被誉为"花中之王"，象征富贵、繁荣与吉祥。在云锦中，牡丹纹多用于喜庆场合，表达对富贵生活的美好祝愿。',
+                    timeline: [
+                        { period: '唐代', event: '牡丹开始成为富贵象征，深受皇室喜爱' },
+                        { period: '宋代', event: '牡丹纹广泛用于工艺品和纺织品' },
+                        { period: '明清时期', event: '牡丹成为云锦的经典纹样之一' }
+                    ],
+                    technique: '牡丹纹多采用库锦工艺，使用丰富的色彩表现花瓣的层次。缠枝牡丹纹体现"富贵连绵"的寓意。',
+                    techniques: '库锦、缠枝工艺',
+                    colors: '大红、粉红、青绿、金线',
+                    hierarchy: '牡丹纹无严格等级限制，但富贵牡丹多用于官员和富贵人家，体现社会地位。',
+                    related: ['wealth', 'kujin', 'branch']
+                },
+                lotus: {
+                    id: 'lotus',
+                    name: '莲花纹',
+                    icon: '🌸',
+                    category: 'pattern',
+                    tags: ['高洁', '佛教', '文人'],
+                    description: '莲花"出淤泥而不染"，象征高洁、纯净与佛教智慧。在云锦中，莲花纹深受文人雅士和佛教信众喜爱。',
+                    timeline: [
+                        { period: '汉代', event: '随着佛教传入，莲花纹开始流行' },
+                        { period: '魏晋南北朝', event: '莲花成为佛教艺术的重要符号' },
+                        { period: '唐宋时期', event: '莲花纹被文人赋予高洁品格象征' },
+                        { period: '明清时期', event: '莲花纹成为云锦的雅致纹样' }
+                    ],
+                    technique: '莲花纹多采用库缎工艺，以单色提花表现莲花的清雅。青花瓷配色的莲花纹最具文人气质。',
+                    techniques: '库缎、单色提花',
+                    colors: '青花蓝、白色、淡雅色系',
+                    hierarchy: '莲花纹无等级限制，但青花莲花纹多用于文人服饰，体现高雅品味。',
+                    related: ['buddhism', 'literati', 'kuduan']
+                },
+                imperial: {
+                    id: 'imperial',
+                    name: '皇室配色',
+                    icon: '👑',
+                    category: 'color',
+                    tags: ['皇家', '最高等级', '帝王专用'],
+                    description: '皇室配色以明黄、朱红、金色为主，是皇帝和皇族的专用色系。使用这些色彩有严格规定，违者将受严惩。',
+                    technique: '皇室配色大量使用金线和银线，通过织金、妆花等工艺表现皇家气派。',
+                    colors: '明黄、朱红、金色、银色',
+                    hierarchy: '明黄色为皇帝专用，朱红色为皇家专用，金色象征皇权。',
+                    related: ['dragon', 'phoenix', 'zhijin']
+                },
+                zhuanhua: {
+                    id: 'zhuanhua',
+                    name: '妆花工艺',
+                    icon: '🎨',
+                    category: 'technique',
+                    tags: ['复杂', '最高工艺', '手工'],
+                    description: '妆花是云锦中最复杂、最精美的工艺，特点是"逐花异色"，即不同区域使用不同颜色的纬线，实现多彩图案。',
+                    technique: '采用通经断纬技艺，手工换梭换色，图案色彩丰富，立体感强。',
+                    hierarchy: '妆花工艺多用于最高等级的云锦制品，如龙袍、朝服等。',
+                    related: ['dragon', 'imperial', 'handmade']
+                }
+            };
+            
+            // 测验数据
+            const quizData = [
+                {
+                    question: '以下哪种纹样是皇帝专用，象征最高皇权？',
+                    options: [
+                        { text: '龙纹', correct: true },
+                        { text: '凤纹', correct: false },
+                        { text: '牡丹纹', correct: false },
+                        { text: '莲花纹', correct: false }
+                    ],
+                    hint: '龙纹是最高等级的皇家纹样，五爪龙为皇帝专用。',
+                    explanation: '正确答案是龙纹。五爪龙纹是皇帝的专用纹样，象征至高无上的皇权，其他纹样虽也用于皇家，但等级不如龙纹。'
+                },
+                {
+                    question: '云锦中的"逐花异色"是哪一种工艺的特点？',
+                    options: [
+                        { text: '织金', correct: false },
+                        { text: '妆花', correct: true },
+                        { text: '库锦', correct: false },
+                        { text: '库缎', correct: false }
+                    ],
+                    hint: '这种工艺的特点是在不同区域使用不同颜色的纬线。',
+                    explanation: '正确答案是妆花。"逐花异色"是妆花工艺的最大特点，通过手工换梭换色，实现图案色彩的丰富变化。'
+                },
+                {
+                    question: '以下哪种色彩是皇帝专用的色彩？',
+                    options: [
+                        { text: '明黄色', correct: true },
+                        { text: '朱红色', correct: false },
+                        { text: '青蓝色', correct: false },
+                        { text: '墨绿色', correct: false }
+                    ],
+                    hint: '这种色彩在传统中国有严格的等级规定。',
+                    explanation: '正确答案是明黄色。在传统中国，明黄色是皇帝的专用色，其他人使用将犯僭越之罪。'
+                }
+            ];
+            
+            // DOM元素
+            const knowledgeGrid = document.getElementById('knowledge-grid');
+            const cultureCard = document.getElementById('culture-card');
+            const cardClose = document.getElementById('card-close');
+            const categoryBtns = document.querySelectorAll('.category-btn');
+            const searchInput = document.getElementById('knowledge-search');
+            const knowledgeCount = document.getElementById('knowledge-count');
+            
+            // 测验相关元素
+            const quizQuestion = document.getElementById('quiz-question');
+            const quizHint = document.getElementById('quiz-hint');
+            const quizOptions = document.getElementById('quiz-options');
+            const submitQuizBtn = document.getElementById('submit-quiz');
+            const nextQuizBtn = document.getElementById('next-quiz');
+            const quizFeedback = document.getElementById('quiz-feedback');
+            
+            // 网络可视化
+            const networkVisual = document.getElementById('network-visual');
+            
+            // 当前状态
+            let currentCategory = 'all';
+            let currentSearch = '';
+            let currentQuizIndex = 0;
+            let selectedQuizOption = null;
+            
+            // 生成知识条目
+            function generateKnowledgeItems() {
+                knowledgeGrid.innerHTML = '';
+                
+                let filteredItems = Object.values(knowledgeBase);
+                let count = 0;
+                
+                // 按类别过滤
+                if (currentCategory !== 'all') {
+                    filteredItems = filteredItems.filter(item => item.category === currentCategory);
+                }
+                
+                // 按搜索过滤
+                if (currentSearch) {
+                    const searchLower = currentSearch.toLowerCase();
+                    filteredItems = filteredItems.filter(item => 
+                        item.name.toLowerCase().includes(searchLower) || 
+                        item.description.toLowerCase().includes(searchLower) ||
+                        item.tags.some(tag => tag.toLowerCase().includes(searchLower))
+                    );
+                }
+                
+                // 生成条目
+                filteredItems.forEach(item => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'knowledge-item';
+                    itemEl.dataset.id = item.id;
+                    
+                    itemEl.innerHTML = `
+                        <div class="knowledge-icon">${item.icon}</div>
+                        <h4>${item.name}</h4>
+                        <div class="knowledge-tags">
+                            ${item.tags.slice(0, 2).map(tag => `<span class="tag-small">${tag}</span>`).join('')}
+                        </div>
+                    `;
+                    
+                    itemEl.addEventListener('click', function() {
+                        showKnowledgeCard(item.id);
+                        updateKnowledgeNetwork(item.id);
+                    });
+                    
+                    knowledgeGrid.appendChild(itemEl);
+                    count++;
+                });
+                
+                // 更新计数
+                knowledgeCount.textContent = `${count}个知识条目`;
+                
+                // 如果没有条目
+                if (count === 0) {
+                    knowledgeGrid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-light);">
+                            <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <h4>未找到相关条目</h4>
+                            <p>尝试其他搜索词或选择不同类别</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            // 显示知识卡片
+            function showKnowledgeCard(knowledgeId) {
+                const item = knowledgeBase[knowledgeId];
+                if (!item) return;
+                
+                // 更新卡片内容
+                document.getElementById('card-description').textContent = item.description;
+                document.querySelector('.card-header-icon').textContent = item.icon;
+                document.querySelector('.card-header h3').textContent = item.name;
+                document.querySelector('.card-header p').textContent = item.tags.join(' · ');
+                
+                // 更新标签
+                const tagsContainer = document.getElementById('card-tags');
+                tagsContainer.innerHTML = item.tags.map(tag => 
+                    `<span class="related-item" onclick="searchTag('${tag}')">${tag}</span>`
+                ).join('');
+                
+                // 更新时间线（如果有）
+                const timelineContainer = document.getElementById('card-timeline');
+                if (item.timeline) {
+                    timelineContainer.innerHTML = item.timeline.map(entry => 
+                        `<div class="timeline-item">
+                            <div class="timeline-period">${entry.period}</div>
+                            <div>${entry.event}</div>
+                        </div>`
+                    ).join('');
+                } else {
+                    timelineContainer.innerHTML = '<p>暂无详细历史演变信息</p>';
+                }
+                
+                // 更新工艺信息
+                if (item.technique) {
+                    document.getElementById('card-technique').textContent = item.technique;
+                }
+                if (item.techniques) {
+                    document.getElementById('card-techniques').textContent = item.techniques;
+                }
+                if (item.colors) {
+                    document.getElementById('card-colors').textContent = item.colors;
+                }
+                
+                // 更新等级制度（如果有）
+                if (item.hierarchy) {
+                    document.getElementById('card-hierarchy').textContent = item.hierarchy;
+                }
+                
+                // 更新相关条目
+                const relatedContainer = document.getElementById('card-related');
+                if (item.related) {
+                    relatedContainer.innerHTML = item.related.map(relatedId => {
+                        const relatedItem = knowledgeBase[relatedId];
+                        if (!relatedItem) return '';
+                        return `<span class="related-item" onclick="showKnowledgeCard('${relatedId}')">${relatedItem.name}</span>`;
+                    }).join('');
+                } else {
+                    relatedContainer.innerHTML = '<span class="related-item" onclick="showAllItems()">查看所有条目</span>';
+                }
+                
+                // 显示卡片
+                cultureCard.classList.add('active');
+            }
+            
+            // 关闭知识卡片
+            function closeKnowledgeCard() {
+                cultureCard.classList.remove('active');
+            }
+            
+            // 按标签搜索
+            window.searchTag = function(tag) {
+                searchInput.value = tag;
+                currentSearch = tag;
+                generateKnowledgeItems();
+                closeKnowledgeCard();
+            };
+            
+            // 显示所有条目
+            window.showAllItems = function() {
+                searchInput.value = '';
+                currentSearch = '';
+                currentCategory = 'all';
+                categoryBtns.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('[data-category="all"]').classList.add('active');
+                generateKnowledgeItems();
+                closeKnowledgeCard();
+            };
+            
+            // 更新知识网络
+            function updateKnowledgeNetwork(centerId) {
+                const centerItem = knowledgeBase[centerId];
+                if (!centerItem) return;
+                
+                networkVisual.innerHTML = '';
+                
+                // 创建中心节点
+                const centerNode = document.createElement('div');
+                centerNode.className = 'network-node active';
+                centerNode.style.left = '50%';
+                centerNode.style.top = '50%';
+                centerNode.style.transform = 'translate(-50%, -50%)';
+                centerNode.innerHTML = centerItem.icon;
+                centerNode.title = centerItem.name;
+                centerNode.addEventListener('click', () => showKnowledgeCard(centerId));
+                
+                networkVisual.appendChild(centerNode);
+                
+                // 创建相关节点
+                if (centerItem.related) {
+                    const relatedCount = centerItem.related.length;
+                    const radius = 120;
+                    
+                    centerItem.related.forEach((relatedId, index) => {
+                        const relatedItem = knowledgeBase[relatedId];
+                        if (!relatedItem) return;
+                        
+                        // 计算位置
+                        const angle = (index / relatedCount) * 2 * Math.PI;
+                        const x = 150 + radius * Math.cos(angle);
+                        const y = 150 + radius * Math.sin(angle);
+                        
+                        // 创建连线
+                        const line = document.createElement('div');
+                        line.className = 'network-line';
+                        line.style.left = '150px';
+                        line.style.top = '150px';
+                        line.style.width = radius + 'px';
+                        line.style.transform = `rotate(${angle}rad)`;
+                        
+                        networkVisual.appendChild(line);
+                        
+                        // 创建节点
+                        const node = document.createElement('div');
+                        node.className = 'network-node';
+                        node.style.left = x + 'px';
+                        node.style.top = y + 'px';
+                        node.innerHTML = relatedItem.icon;
+                        node.title = relatedItem.name;
+                        node.addEventListener('click', () => {
+                            showKnowledgeCard(relatedId);
+                            updateKnowledgeNetwork(relatedId);
+                        });
+                        
+                        networkVisual.appendChild(node);
+                    });
+                }
+            }
+            
+            // 更新测验
+            function updateQuiz() {
+                const quiz = quizData[currentQuizIndex];
+                if (!quiz) return;
+                
+                quizQuestion.textContent = `问题${currentQuizIndex + 1}：${quiz.question}`;
+                quizHint.textContent = quiz.hint;
+                
+                // 生成选项
+                quizOptions.innerHTML = '';
+                quiz.options.forEach((option, index) => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'quiz-option';
+                    optionEl.textContent = `${String.fromCharCode(65 + index)}. ${option.text}`;
+                    optionEl.dataset.index = index;
+                    
+                    optionEl.addEventListener('click', function() {
+                        // 移除所有选中状态
+                        document.querySelectorAll('.quiz-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        // 添加当前选中状态
+                        this.classList.add('selected');
+                        selectedQuizOption = index;
+                    });
+                    
+                    quizOptions.appendChild(optionEl);
+                });
+                
+                // 重置状态
+                selectedQuizOption = null;
+                quizFeedback.className = 'quiz-feedback';
+                quizFeedback.style.display = 'none';
+                submitQuizBtn.disabled = false;
+                nextQuizBtn.style.display = 'none';
+            }
+            
+            // 提交测验答案
+            function submitQuiz() {
+                if (selectedQuizOption === null) {
+                    showDialog('提示', '请先选择一个答案！', 'info');
+                    return;
+                }
+                
+                const quiz = quizData[currentQuizIndex];
+                const isCorrect = quiz.options[selectedQuizOption].correct;
+                
+                // 显示正确/错误状态
+                document.querySelectorAll('.quiz-option').forEach((opt, index) => {
+                    if (quiz.options[index].correct) {
+                        opt.classList.add('correct');
+                    } else if (index === selectedQuizOption && !isCorrect) {
+                        opt.classList.add('incorrect');
+                    }
+                    opt.style.pointerEvents = 'none';
+                });
+                
+                // 显示反馈
+                quizFeedback.className = `quiz-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+                quizFeedback.innerHTML = `
+                    <strong>${isCorrect ? '✅ 回答正确！' : '❌ 回答错误'}</strong>
+                    <p style="margin-top: 0.5rem;">${quiz.explanation}</p>
+                `;
+                quizFeedback.style.display = 'block';
+                
+                // 更新按钮状态
+                submitQuizBtn.disabled = true;
+                nextQuizBtn.style.display = 'inline-block';
+            }
+            
+            // 下一题
+            function nextQuiz() {
+                currentQuizIndex = (currentQuizIndex + 1) % quizData.length;
+                updateQuiz();
+            }
+            
+            // 事件监听
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    categoryBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.dataset.category;
+                    generateKnowledgeItems();
+                });
+            });
+            
+            searchInput.addEventListener('input', function() {
+                currentSearch = this.value;
+                generateKnowledgeItems();
+            });
+            
+            cardClose.addEventListener('click', closeKnowledgeCard);
+            
+            submitQuizBtn.addEventListener('click', submitQuiz);
+            nextQuizBtn.addEventListener('click', nextQuiz);
+            
+            // 初始化
+            generateKnowledgeItems();
+            updateQuiz();
+            
+            // 显示欢迎信息
+            setTimeout(() => {
+                showDialog('欢迎使用文化解读模块', '点击左侧的知识条目查看详细解读，或使用搜索功能查找特定内容。您还可以通过小测验检验学习成果。', 'info');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

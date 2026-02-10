@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主题示例演示 - 云锦数字馆</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 示例页面特有样式 */
+        .example-interface {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .theme-gallery {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+        
+        .theme-gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .theme-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .theme-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .theme-item.active {
+            border-color: var(--imperial-gold);
+            background: linear-gradient(135deg, #FFF9C4, #FFFDE7);
+        }
+        
+        .theme-preview {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .theme-label {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--imperial-gold);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .theme-item h4 {
+            color: var(--primary-red);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .theme-desc {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+        }
+        
+        .theme-details {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            min-height: 300px;
+        }
+        
+        .theme-details-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .theme-details-icon {
+            font-size: 2.5rem;
+        }
+        
+        .theme-details-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .theme-composition {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+        
+        .composition-list {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+        
+        .composition-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.8rem;
+            padding: 0.8rem;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .composition-icon {
+            font-size: 1.5rem;
+        }
+        
+        .comparison-section {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+        
+        .comparison-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .comparison-select {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.8rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: white;
+            color: var(--text-dark);
+            font-size: 1rem;
+        }
+        
+        .comparison-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .comparison-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .comparison-panel:hover {
+            border-color: var(--imperial-gold);
+            transform: translateY(-3px);
+        }
+        
+        .panel-header {
+            font-weight: 600;
+            color: var(--primary-red);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        
+        .panel-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        
+        .comparison-insight {
+            background: linear-gradient(135deg, #E3F2FD, #E8F5E9);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--imperial-gold);
+            margin-top: 1rem;
+        }
+        
+        .insight-title {
+            color: var(--primary-red);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .learning-path {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--border-color);
+        }
+        
+        .path-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .path-step {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 2px solid var(--border-color);
+            text-align: center;
+            position: relative;
+        }
+        
+        .step-number {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--imperial-gold);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 992px) {
+            .example-interface {
+                grid-template-columns: 1fr;
+            }
+            
+            .theme-details-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison-display {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .theme-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .comparison-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-rainbow"></i>
+                <div>
+                    <h1>云锦<span>数字馆</span></h1>
+                    <p class="tagline">主题示例演示与对比观察</p>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="structure.html"><i class="fas fa-puzzle-piece"></i> 纹样解析</a></li>
+                    <li><a href="examples.html" class="active"><i class="fas fa-palette"></i> 主题示例</a></li>
+                    <li><a href="visualization.html"><i class="fas fa-tshirt"></i> 载体展示</a></li>
+                    <li><a href="culture.html"><i class="fas fa-book-open"></i> 文化解读</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="module-container">
+            <div class="module-header">
+                <h1><i class="fas fa-compare"></i> 基于示例生成的纹样演示</h1>
+                <p class="module-subtitle">通过预设的文化主题示例和对比观察模式，直观理解云锦纹样的构成规律与美学差异</p>
+            </div>
+            
+            <div class="example-interface">
+                <!-- 左侧主题展示区 -->
+                <div class="theme-gallery">
+                    <div class="theme-gallery-header">
+                        <h3><i class="fas fa-star"></i> 文化主题示例库</h3>
+                        <div class="theme-counter">
+                            <span id="theme-count">4个主题</span>
+                        </div>
+                    </div>
+                    
+                    <div class="theme-grid">
+                        <div class="theme-item active" data-theme="dragonPhoenix">
+                            <div class="theme-label">经典</div>
+                            <div class="theme-preview">🐉🦚</div>
+                            <h4>龙凤呈祥</h4>
+                            <p class="theme-desc">帝王婚礼吉庆主题</p>
+                            <div class="theme-tags">
+                                <span class="tag-small">皇家</span>
+                                <span class="tag-small">婚庆</span>
+                            </div>
+                        </div>
+                        
+                        <div class="theme-item" data-theme="wealthHonor">
+                            <div class="theme-label">富贵</div>
+                            <div class="theme-preview">🌺</div>
+                            <h4>富贵荣华</h4>
+                            <p class="theme-desc">牡丹富贵主题</p>
+                            <div class="theme-tags">
+                                <span class="tag-small">繁荣</span>
+                                <span class="tag-small">吉祥</span>
+                            </div>
+                        </div>
+                        
+                        <div class="theme-item" data-theme="purityElegance">
+                            <div class="theme-label">高雅</div>
+                            <div class="theme-preview">🌸</div>
+                            <h4>高洁雅韵</h4>
+                            <p class="theme-desc">莲花高洁主题</p>
+                            <div class="theme-tags">
+                                <span class="tag-small">文雅</span>
+                                <span class="tag-small">纯净</span>
+                            </div>
+                        </div>
+                        
+                        <div class="theme-item" data-theme="fourSeasons">
+                            <div class="theme-label">时令</div>
+                            <div class="theme-preview">🌺🌸🍁🌿</div>
+                            <h4>四季平安</h4>
+                            <p class="theme-desc">四季花卉主题</p>
+                            <div class="theme-tags">
+                                <span class="tag-small">平安</span>
+                                <span class="tag-small">时令</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="theme-details">
+                        <div class="theme-details-header">
+                            <div class="theme-details-icon">🐉🦚</div>
+                            <div>
+                                <h3>龙凤呈祥</h3>
+                                <p class="theme-subtitle">帝王婚礼与皇家庆典专用主题</p>
+                            </div>
+                        </div>
+                        
+                        <div class="theme-details-content">
+                            <div>
+                                <h4>文化寓意解析</h4>
+                                <p>龙代表皇帝（阳），凤代表皇后（阴），两者结合象征天地和谐、阴阳调和。此主题专用于帝王大婚、皇家庆典等最高规格场合。</p>
+                                <div class="theme-composition">
+                                    <h5>构成要素：</h5>
+                                    <ul class="composition-list">
+                                        <li>
+                                            <span class="composition-icon">🐉</span>
+                                            <div>
+                                                <strong>龙纹</strong>
+                                                <p>五爪金龙，象征皇权</p>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="composition-icon">🦚</span>
+                                            <div>
+                                                <strong>凤纹</strong>
+                                                <p>七彩凤凰，象征吉祥</p>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="composition-icon">🎨</span>
+                                            <div>
+                                                <strong>皇室红金配色</strong>
+                                                <p>明黄朱红，帝王专用</p>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="composition-icon">👑</span>
+                                            <div>
+                                                <strong>妆花工艺</strong>
+                                                <p>最高织造技艺</p>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4>应用场景</h4>
+                                <ul style="list-style: none; padding: 0;">
+                                    <li style="margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative;">
+                                        <i class="fas fa-crown" style="position: absolute; left: 0; color: var(--imperial-gold);"></i>
+                                        帝王龙袍
+                                    </li>
+                                    <li style="margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative;">
+                                        <i class="fas fa-ring" style="position: absolute; left: 0; color: var(--imperial-gold);"></i>
+                                        皇家婚庆服饰
+                                    </li>
+                                    <li style="margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative;">
+                                        <i class="fas fa-landmark" style="position: absolute; left: 0; color: var(--imperial-gold);"></i>
+                                        宫廷庆典装饰
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧对比观察区 -->
+                <div class="comparison-section">
+                    <h3><i class="fas fa-balance-scale"></i> 对比观察模式</h3>
+                    <p style="margin-bottom: 1.5rem; color: var(--text-medium);">固定核心要素，观察单一变量变化对整体效果的影响</p>
+                    
+                    <div class="comparison-controls">
+                        <select class="comparison-select" id="comparison-type">
+                            <option value="color">对比色彩变化</option>
+                            <option value="pattern">对比图案变化</option>
+                            <option value="category">对比品类变化</option>
+                        </select>
+                        
+                        <select class="comparison-select" id="fixed-element">
+                            <option value="lotus">固定要素：莲花图案</option>
+                            <option value="peony">固定要素：牡丹图案</option>
+                            <option value="zhuanhua">固定要素：妆花工艺</option>
+                        </select>
+                        
+                        <button id="start-comparison" class="action-btn primary">
+                            <i class="fas fa-play"></i> 开始对比
+                        </button>
+                    </div>
+                    
+                    <div class="comparison-display" id="comparison-display">
+                        <div class="comparison-panel" id="panel-left">
+                            <div class="panel-header">青花瓷配色</div>
+                            <div class="panel-content">
+                                🌸
+                            </div>
+                            <div class="panel-footer">
+                                <small>文人雅士风格</small>
+                            </div>
+                        </div>
+                        
+                        <div class="comparison-panel" id="panel-right">
+                            <div class="panel-header">宫廷绣配色</div>
+                            <div class="panel-content">
+                                🌸
+                            </div>
+                            <div class="panel-footer">
+                                <small>皇家富贵风格</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-insight">
+                        <div class="insight-title">
+                            <i class="fas fa-lightbulb"></i> 观察发现
+                        </div>
+                        <p id="insight-text">同一莲花图案，采用青花瓷配色呈现文人雅致风格，而采用宫廷绣配色则显富贵华丽。这体现了色彩在云锦艺术中的决定性作用——相同的构图因色彩不同而传达完全不同的文化意象。</p>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <h4><i class="fas fa-graduation-cap"></i> 对比学习目标</h4>
+                        <ul style="margin-top: 1rem; padding-left: 1.5rem;">
+                            <li style="margin-bottom: 0.5rem;">理解单一要素变化对整体风格的影响</li>
+                            <li style="margin-bottom: 0.5rem;">掌握不同色彩体系的文化寓意差异</li>
+                            <li style="margin-bottom: 0.5rem;">识别图案、色彩、品类的匹配规则</li>
+                            <li>培养对云锦美学的敏锐观察力</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="learning-path">
+                <h3><i class="fas fa-road"></i> 推荐学习路径</h3>
+                <div class="path-steps">
+                    <div class="path-step">
+                        <div class="step-number">1</div>
+                        <h4>浏览主题</h4>
+                        <p>点击左侧主题，了解经典文化主题的完整构成</p>
+                    </div>
+                    <div class="path-step">
+                        <div class="step-number">2</div>
+                        <h4>理解要素</h4>
+                        <p>查看每个主题的图案、色彩、品类组合方式</p>
+                    </div>
+                    <div class="path-step">
+                        <div class="step-number">3</div>
+                        <h4>进行对比</h4>
+                        <p>使用对比模式，观察单一要素变化的效果</p>
+                    </div>
+                    <div class="path-step">
+                        <div class="step-number">4</div>
+                        <h4>总结规律</h4>
+                        <p>总结不同要素组合的美学规律与文化逻辑</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="educational-content">
+                <h3><i class="fas fa-book-open"></i> 知识扩展</h3>
+                <div class="educational-grid">
+                    <div class="edu-card">
+                        <i class="fas fa-history"></i>
+                        <h4>历史演变</h4>
+                        <p>了解不同历史时期云锦主题的变化</p>
+                        <button class="read-more-btn">了解更多</button>
+                    </div>
+                    <div class="edu-card">
+                        <i class="fas fa-map"></i>
+                        <h4>地域特色</h4>
+                        <p>探索不同地区云锦风格的差异</p>
+                        <button class="read-more-btn">了解更多</button>
+                    </div>
+                    <div class="edu-card">
+                        <i class="fas fa-users"></i>
+                        <h4>社会等级</h4>
+                        <p>了解纹样与社会等级制度的关系</p>
+                        <button class="read-more-btn">了解更多</button>
+                    </div>
+                    <div class="edu-card">
+                        <i class="fas fa-exchange-alt"></i>
+                        <h4>文化交流</h4>
+                        <p>探索云锦纹样的跨文化传播</p>
+                        <button class="read-more-btn">了解更多</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4><i class="fas fa-arrow-left"></i> 返回</h4>
+                <a href="index.html">返回平台首页</a>
+                <a href="structure.html">进入纹样解析模块</a>
+                <a href="visualization.html">进入载体展示模块</a>
+                <a href="culture.html">进入文化解读模块</a>
+            </div>
+            <div class="footer-section">
+                <h4><i class="fas fa-info-circle"></i> 模块说明</h4>
+                <p>本模块提供<strong>文化主题示例</strong>和<strong>对比观察</strong>功能。</p>
+                <p>所有示例均为预设，用于教学演示。</p>
+            </div>
+            <div class="copyright">
+                <p>云锦数字馆 | 主题示例演示模块 | 公共文化服务项目</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // 主题示例功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 主题数据
+            const themes = {
+                dragonPhoenix: {
+                    name: '龙凤呈祥',
+                    icon: '🐉🦚',
+                    subtitle: '帝王婚礼与皇家庆典专用主题',
+                    description: '龙代表皇帝（阳），凤代表皇后（阴），两者结合象征天地和谐、阴阳调和。此主题专用于帝王大婚、皇家庆典等最高规格场合。',
+                    composition: [
+                        { icon: '🐉', name: '龙纹', desc: '五爪金龙，象征皇权' },
+                        { icon: '🦚', name: '凤纹', desc: '七彩凤凰，象征吉祥' },
+                        { icon: '🎨', name: '皇室红金配色', desc: '明黄朱红，帝王专用' },
+                        { icon: '👑', name: '妆花工艺', desc: '最高织造技艺' }
+                    ],
+                    applications: [
+                        { icon: 'fa-crown', name: '帝王龙袍' },
+                        { icon: 'fa-ring', name: '皇家婚庆服饰' },
+                        { icon: 'fa-landmark', name: '宫廷庆典装饰' }
+                    ],
+                    culturalMeaning: '象征天地和谐、皇家威仪、美满姻缘'
+                },
+                wealthHonor: {
+                    name: '富贵荣华',
+                    icon: '🌺',
+                    subtitle: '牡丹富贵主题，象征繁荣昌盛',
+                    description: '牡丹被誉为"花中之王"，象征富贵、尊荣与繁荣。此主题常用于庆典服饰、吉祥装饰，表达对富贵生活的向往。',
+                    composition: [
+                        { icon: '🌺', name: '牡丹纹', desc: '花中之王，象征富贵' },
+                        { icon: '🎨', name: '富贵锦绣配色', desc: '青绿配金，富贵华丽' },
+                        { icon: '🧵', name: '库锦工艺', desc: '彩纬显花，华丽多彩' }
+                    ],
+                    applications: [
+                        { icon: 'fa-user-tie', name: '官员礼服' },
+                        { icon: 'fa-home', name: '富贵人家装饰' },
+                        { icon: 'fa-gift', name: '庆典礼品' }
+                    ],
+                    culturalMeaning: '象征富贵荣华、繁荣昌盛、吉祥如意'
+                },
+                purityElegance: {
+                    name: '高洁雅韵',
+                    icon: '🌸',
+                    subtitle: '莲花高洁主题，象征纯净品格',
+                    description: '莲花"出淤泥而不染"，象征高洁、纯净与佛教智慧。此主题深受文人雅士喜爱，体现超凡脱俗的品格追求。',
+                    composition: [
+                        { icon: '🌸', name: '莲花纹', desc: '出淤泥而不染，象征高洁' },
+                        { icon: '🎨', name: '青花雅韵配色', desc: '青花瓷风格，文人审美' },
+                        { icon: '🔲', name: '库缎工艺', desc: '单色提花，典雅大方' }
+                    ],
+                    applications: [
+                        { icon: 'fa-user-graduate', name: '文人服饰' },
+                        { icon: 'fa-torah', name: '佛教用品' },
+                        { icon: 'fa-paint-brush', name: '文房装饰' }
+                    ],
+                    culturalMeaning: '象征高洁纯净、文人品格、佛教智慧'
+                },
+                fourSeasons: {
+                    name: '四季平安',
+                    icon: '🌺🌸🍁🌿',
+                    subtitle: '四季花卉主题，象征全年平安吉祥',
+                    description: '集四季代表性花卉于一体，象征时光流转中的平安吉祥。此主题体现中国人对自然规律的尊重与和谐共生的理念。',
+                    composition: [
+                        { icon: '🌺', name: '牡丹（春）', desc: '象征春季富贵' },
+                        { icon: '🌸', name: '莲花（夏）', desc: '象征夏季高洁' },
+                        { icon: '🍁', name: '菊花（秋）', desc: '象征秋季隐逸' },
+                        { icon: '🌿', name: '梅花（冬）', desc: '象征冬季坚韧' },
+                        { icon: '🎨', name: '古朴雅致配色', desc: '含蓄内敛色系' },
+                        { icon: '✨', name: '织金工艺', desc: '金线点缀，华丽庄重' }
+                    ],
+                    applications: [
+                        { icon: 'fa-calendar-alt', name: '时令服饰' },
+                        { icon: 'fa-compass', name: '方位装饰' },
+                        { icon: 'fa-heart', name: '平安祈福用品' }
+                    ],
+                    culturalMeaning: '象征四季平安、时光流转、自然和谐'
+                }
+            };
+            
+            // 对比数据
+            const comparisons = {
+                color: {
+                    left: {
+                        name: '青花瓷配色',
+                        icon: '🌸',
+                        style: '文人雅士风格',
+                        insight: '同一莲花图案，采用青花瓷配色呈现文人雅致风格，而采用宫廷绣配色则显富贵华丽。这体现了色彩在云锦艺术中的决定性作用——相同的构图因色彩不同而传达完全不同的文化意象。'
+                    },
+                    right: {
+                        name: '宫廷绣配色',
+                        icon: '🌸',
+                        style: '皇家富贵风格',
+                        insight: '青花瓷配色适合文人雅士，体现含蓄内敛的审美；宫廷绣配色适合皇家贵族，体现富丽堂皇的气派。色彩选择与使用者的社会身份密切相关。'
+                    }
+                },
+                pattern: {
+                    left: {
+                        name: '牡丹纹',
+                        icon: '🌺',
+                        style: '富贵繁荣风格',
+                        insight: '牡丹纹象征富贵，莲花纹象征高洁。同一配色下，不同图案传达完全不同的文化寓意，体现"图必有意"的设计原则。'
+                    },
+                    right: {
+                        name: '莲花纹',
+                        icon: '🌸',
+                        style: '高雅纯净风格',
+                        insight: '图案的选择反映使用者的品格追求与社会身份。富贵人家多用牡丹，文人雅士偏爱莲花。'
+                    }
+                },
+                category: {
+                    left: {
+                        name: '妆花工艺',
+                        icon: '👑',
+                        style: '复杂华丽风格',
+                        insight: '妆花工艺复杂，适合高级场合；库缎工艺简洁，适合日常使用。工艺选择体现使用场合的正式程度。'
+                    },
+                    right: {
+                        name: '库缎工艺',
+                        icon: '🔲',
+                        style: '简洁典雅风格',
+                        insight: '不同工艺对应不同的视觉效果和使用场景。理解工艺特点有助于准确解读纹样的文化含义。'
+                    }
+                }
+            };
+            
+            // 主题选择
+            const themeItems = document.querySelectorAll('.theme-item');
+            const themeDetails = document.querySelector('.theme-details');
+            const themeDetailsHeader = themeDetails.querySelector('.theme-details-header');
+            const themeDetailsContent = themeDetails.querySelector('.theme-details-content');
+            
+            function updateThemeDetails(themeId) {
+                const theme = themes[themeId];
+                if (!theme) return;
+                
+                // 更新主题详情
+                themeDetailsHeader.innerHTML = `
+                    <div class="theme-details-icon">${theme.icon}</div>
+                    <div>
+                        <h3>${theme.name}</h3>
+                        <p class="theme-subtitle">${theme.subtitle}</p>
+                    </div>
+                `;
+                
+                // 更新内容
+                themeDetailsContent.innerHTML = `
+                    <div>
+                        <h4>文化寓意解析</h4>
+                        <p>${theme.description}</p>
+                        <div class="theme-composition">
+                            <h5>构成要素：</h5>
+                            <ul class="composition-list">
+                                ${theme.composition.map(item => `
+                                    <li>
+                                        <span class="composition-icon">${item.icon}</span>
+                                        <div>
+                                            <strong>${item.name}</strong>
+                                            <p>${item.desc}</p>
+                                        </div>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4>应用场景</h4>
+                        <ul style="list-style: none; padding: 0;">
+                            ${theme.applications.map(app => `
+                                <li style="margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative;">
+                                    <i class="fas ${app.icon}" style="position: absolute; left: 0; color: var(--imperial-gold);"></i>
+                                    ${app.name}
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #f0f0f0; border-radius: 8px;">
+                            <strong>核心寓意：</strong>
+                            <p>${theme.culturalMeaning}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 主题点击事件
+            themeItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // 移除所有active状态
+                    themeItems.forEach(i => i.classList.remove('active'));
+                    // 添加当前active状态
+                    this.classList.add('active');
+                    // 更新详情
+                    const themeId = this.dataset.theme;
+                    updateThemeDetails(themeId);
+                });
+            });
+            
+            // 对比功能
+            const comparisonType = document.getElementById('comparison-type');
+            const fixedElement = document.getElementById('fixed-element');
+            const startBtn = document.getElementById('start-comparison');
+            const panelLeft = document.getElementById('panel-left');
+            const panelRight = document.getElementById('panel-right');
+            const insightText = document.getElementById('insight-text');
+            const comparisonDisplay = document.getElementById('comparison-display');
+            
+            function updateComparison() {
+                const type = comparisonType.value;
+                const fixed = fixedElement.value;
+                const comparison = comparisons[type];
+                
+                if (!comparison) return;
+                
+                // 更新面板内容
+                panelLeft.querySelector('.panel-header').textContent = comparison.left.name;
+                panelLeft.querySelector('.panel-content').innerHTML = comparison.left.icon;
+                panelLeft.querySelector('.panel-footer small').textContent = comparison.left.style;
+                
+                panelRight.querySelector('.panel-header').textContent = comparison.right.name;
+                panelRight.querySelector('.panel-content').innerHTML = comparison.right.icon;
+                panelRight.querySelector('.panel-footer small').textContent = comparison.right.style;
+                
+                // 更新观察发现
+                insightText.textContent = comparison.left.insight;
+                
+                // 添加动画效果
+                comparisonDisplay.classList.add('comparing');
+                setTimeout(() => {
+                    comparisonDisplay.classList.remove('comparing');
+                }, 1000);
+            }
+            
+            // 事件监听
+            comparisonType.addEventListener('change', updateComparison);
+            fixedElement.addEventListener('change', updateComparison);
+            startBtn.addEventListener('click', function() {
+                updateComparison();
+                
+                // 显示成功提示
+                showDialog('对比开始', '已根据您的选择更新对比内容。请观察左右两侧的差异，注意色彩/图案/品类变化对整体风格的影响。', 'info');
+            });
+            
+            // 了解更多按钮
+            document.querySelectorAll('.read-more-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const title = this.closest('.edu-card').querySelector('h4').textContent;
+                    showDialog(title, '此功能正在开发中，未来将提供更详细的学习内容。', 'info');
+                });
+            });
+            
+            // 初始化
+            updateThemeDetails('dragonPhoenix');
+            updateComparison();
+        });
+    </script>
+</body>
+</html>
